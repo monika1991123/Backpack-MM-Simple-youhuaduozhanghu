@@ -1,65 +1,115 @@
-# Backpack Exchange 做市交易程序
+# Backpack Exchange 多账户做市交易程序
 
-這是一個針對 Backpack Exchange 的加密貨幣做市交易程序。該程序提供自動化做市功能，通過維持買賣價差賺取利潤。
+这是一个针对 Backpack Exchange 的加密货币做市交易程序。该程序提供自动化做市功能，通过维持买卖价差赚取利润。
 
-Backpack 註冊連結：[https://backpack.exchange/refer/yan](https://backpack.exchange/refer/yan)
+**🆕 最新功能：支持多账户并发运行，完全隔离不冲突！**
+
+Backpack 注册链接：[https://backpack.exchange/refer/yan](https://backpack.exchange/refer/yan)
 
 Twitter：[Yan Practice ⭕散修](https://x.com/practice_y11)
 
-**使用本程式運行 MM 策略 可獲得 10~30% 自返傭 (每週由官方自動發放)**
+**使用本程序运行 MM 策略 可获得 10~30% 自返佣 (每周由官方自动发放)**
 
-## 功能特點
+## 功能特点
 
-- **多交易所架構**：支援 Backpack、未來可擴展至其他交易所
-- **自動化做市策略**：智能價差管理和訂單調整
-- **永續合約做市**：倉位風險管理與風險中性機制
-- **智能重平衡系統**：自動維持資產配置比例
-- **增強日誌系統**：詳細的市場狀態和策略追蹤
-- **WebSocket 實時連接**：即時市場數據和訂單更新
-- **命令行界面**：靈活的參數配置和策略執行
-- **交互式面板**：用户友善的操作介面
+- **🔄 多账户支持**：支持多个 API 账户并发运行，完全隔离不冲突
+- **🏛️ 多交易所架构**：支持 Backpack、未来可扩展至其他交易所
+- **🤖 自动化做市策略**：智能价差管理和订单调整
+- **📈 永续合约做市**：仓位风险管理与风险中性机制
+- **⚖️ 智能重平衡系统**：自动维持资产配置比例
+- **📉 增强日志系统**：详细的市场状态和策略追踪
+- **⚡ WebSocket 实时连接**：即时市场数据和订单更新
+- **💻 命令行界面**：灵活的参数配置和策略执行
+- **🏛️ 交互式面板**：用户友善的操作介面
 
-## 項目結構
+## 多账户功能 🆕
+
+### 快速开始
+
+支持多个 API 账户并发运行，完全隔离不冲突：
+
+```bash
+# 1. 复制配置模板
+cp .env.template .env.account1
+cp .env.template .env.account2
+
+# 2. 编辑配置文件，填入真实 API 密钥
+nano .env.account1
+nano .env.account2
+
+# 3. 使用 screen 同时运行多个账户
+screen -S account1 -d -m ./start_concurrent.sh --account 1 --symbol SOL_USDC --spread 0.5
+screen -S account2 -d -m ./start_concurrent.sh --account 2 --symbol BTC_USDC --spread 0.3
+
+# 4. 查看运行状态
+screen -ls
+tail -f market_maker_account_*.log
+```
+
+### 核心优势
+
+- ✅ **完全隔离**：每个账户独立配置、日志、数据库
+- ✅ **零冲突**：多个账户可以安全并发运行
+- ✅ **易管理**：使用 screen 轻松管理多个策略
+- ✅ **向后兼容**：原有代码逻辑完全不变
+
+详细使用指南请查看：[CONCURRENT_SCREEN_GUIDE.md](CONCURRENT_SCREEN_GUIDE.md)
+
+## 项目结构
 
 ```
-lemon_trader/
+Backpack-MM-Simple/
 │
-├── api/                  # API相關模塊
+├── api/                      # API相关模块
 │   ├── __init__.py
-│   ├── auth.py           # API認證和簽名相關
-│   ├── base_client.py    # 抽象基礎客户端 (支持繼承開發接入任意交易所)
-│   ├── aster_client.py   # Aster Exchange 客户端
-│   └── bp_client.py      # Backpack Exchange 客户端
+│   ├── auth.py               # API认证和签名相关
+│   ├── base_client.py        # 抽象基础客户端 (支持继承开发接入任意交易所)
+│   ├── aster_client.py       # Aster Exchange 客户端
+│   └── bp_client.py          # Backpack Exchange 客户端
 │
-├── websocket/            # WebSocket模塊
+├── ws_client/                # WebSocket模块
 │   ├── __init__.py
-│   └── client.py         # WebSocket客户端
+│   └── client.py             # WebSocket客户端
 │
-├── database/             # 數據庫模塊
+├── database/                 # 数据库模块
 │   ├── __init__.py
-│   └── db.py             # 數據庫操作
+│   └── db.py                 # 数据库操作
 │
-├── strategies/           # 策略模塊
+├── strategies/               # 策略模块
 │   ├── __init__.py
-│   ├── market_maker.py   # 做市策略
-│   └── perp_market_maker.py   # 合約做市策略
+│   ├── market_maker.py       # 做市策略
+│   └── perp_market_maker.py  # 合约做市策略
 │
-├── utils/                # 工具模塊
+├── utils/                    # 工具模块
 │   ├── __init__.py
-│   └── helpers.py        # 輔助函數
+│   └── helpers.py            # 辅助函数
 │
-├── cli/                  # 命令行界面
+├── cli/                      # 命令行界面
 │   ├── __init__.py
-│   └── commands.py       # 命令行命令
+│   └── commands.py           # 命令行命令
 │
-├── panel/                # 交互式面板
+├── panel/                    # 交互式面板
 │   ├── __init__.py
-│   └── interactive_panel.py  # 交互式面板實現
+│   ├── interactive_panel.py  # 交互式面板实现
+│   ├── panel_main.py         # 面板主程序
+│   ├── key_handler.py        # 键盘处理器
+│   └── settings.py           # 设置管理
 │
-├── config.py             # 配置文件
-├── logger.py             # 日誌配置
-├── run.py                # 統一入口文件
-└── README.md             # 説明文檔
+├── 🆕 多账户功能文件
+│   ├── .env.template             # 配置模板
+│   ├── .env.account1             # 账户1配置
+│   ├── .env.account2             # 账户2配置
+│   ├── concurrent_account_selector.py  # 并发安全选择器
+│   ├── run_isolated.py           # 隔离运行包装器
+│   ├── start_concurrent.sh       # 并发启动脚本
+│   ├── account_selector.py       # 基础账户选择器
+│   ├── start_multi_account.sh    # 多账户启动脚本
+│   └── CONCURRENT_SCREEN_GUIDE.md # 并发使用指南
+│
+├── config.py                 # 配置文件
+├── logger.py                 # 日志配置
+├── run.py                    # 统一入口文件
+└── README.md                 # 说明文档
 ```
 
 ## 環境要求
@@ -87,33 +137,68 @@ cd Backpack-MM-Simple
 pip install -r requirements.txt
 ```
 
-3. 設置環境變數:
+3. 设置多账户配置:
 
-複製 `.env.example` 為 `.env` 並添加:
+#### 方法1：传统单账户模式
 
-```
+复制 `.env.template` 为 `.env` 并添加:
+
+```bash
 # Backpack Exchange
 BACKPACK_KEY=your_backpack_api_key
 BACKPACK_SECRET=your_backpack_secret_key
-BACKPACK_PROXY_WEBSOCKET=http://user:pass@host:port/ 或者 http://host:port (若不需要則留空或移除)
+BACKPACK_PROXY_WEBSOCKET=http://user:pass@host:port/ 或者 http://host:port (若不需要则留空或移除)
 BASE_URL=https://api.backpack.work
 
 # Aster Exchange
 ASTER_API_KEY=your_aster_api_key
 ASTER_SECRET_KEY=your_aster_secret_key
 ```
-## 使用方法
 
-### 統一入口 (推薦)
+#### 方法2：🆕 多账户模式（推荐）
 
 ```bash
-# 啟動交互式面板
+# 创建多个账户配置
+cp .env.template .env.account1
+cp .env.template .env.account2
+cp .env.template .env.account3
+
+# 编辑每个账户的配置文件
+nano .env.account1  # 填入账户1的 API 密钥
+nano .env.account2  # 填入账户2的 API 密钥
+nano .env.account3  # 填入账户3的 API 密钥
+```
+## 使用方法
+
+### 🆕 多账户并发运行（推荐）
+
+```bash
+# 使用并发安全的多账户选择器
+./start_concurrent.sh --account 1 --symbol SOL_USDC --spread 0.5
+
+# 或者交互式选择账户
+python3 concurrent_account_selector.py --symbol SOL_USDC --spread 0.5
+
+# Screen 并发运行多个账户
+screen -S account1 -d -m ./start_concurrent.sh --account 1 --symbol SOL_USDC --spread 0.5
+screen -S account2 -d -m ./start_concurrent.sh --account 2 --symbol BTC_USDC --spread 0.3
+screen -S account3 -d -m ./start_concurrent.sh --account 3 --symbol ETH_USDC --spread 0.4
+
+# 查看运行状态
+screen -ls
+tail -f market_maker_account_*.log
+```
+
+### 传统单账户模式
+
+```bash
+# 启动交互式面板
 python run.py --panel
 
-# 啟動命令行界面 (推薦)
+# 启动命令行界面 (推荐)
 python run.py --cli  
 
-# 直接運行做市策略
+# 直接运行做市策略
 python run.py --exchange backpack --symbol SOL_USDC --spread 0.5 --max-orders 3 --duration 3600 --interval 60
 ```
 
