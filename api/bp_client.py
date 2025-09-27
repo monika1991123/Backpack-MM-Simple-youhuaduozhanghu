@@ -170,9 +170,12 @@ class BPClient(BaseExchangeClient):
             "orderType": order_details["orderType"],
             "quantity": order_details["quantity"],
             "side": order_details["side"],
-            "symbol": order_details["symbol"],
-            "timeInForce": order_details.get("timeInForce", "GTC")
+            "symbol": order_details["symbol"]
         }
+        
+        # 只有Limit订单才需要timeInForce参数，Market订单不允许包含此参数
+        if order_details["orderType"] == "Limit":
+            params["timeInForce"] = order_details.get("timeInForce", "GTC")
         
         # 只有當訂單包含價格時才添加 price 參數
         if "price" in order_details:
